@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Stock Lubricantes — FORESMA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#f0f1f0;color:#1a1a1a;padding:0;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.container{width:100%;max-width:480px;background:#fff;min-height:100vh;box-shadow:0 0 20px rgba(0,0,0,.06)}
+.header{background:#1a1a1a;color:#fff;padding:16px 20px;text-align:center}
+.header h1{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.header p{font-size:12px;color:#a0a0a0;margin-top:2px}
+.content{padding:16px 20px 100px}
+.tipo-group{display:flex;gap:10px;margin-bottom:20px}
+.tipo-btn{flex:1;padding:14px;border:2px solid #d9dbd8;border-radius:8px;background:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;font-family:inherit;color:#6d6e71}
+.tipo-btn:active{transform:scale(.97)}
+.tipo-btn.active{border-color:#a6ce39;background:#f4f9e8;color:#1a1a1a}
+.tipo-btn.ingreso.active{border-color:#2e7d32;background:#e8f5e9;color:#2e7d32}
+.tipo-btn.entrega.active{border-color:#c62828;background:#ffebee;color:#c62828}
+.form-group{margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:500;color:#555;margin-bottom:5px}
+input,select{width:100%;padding:12px 14px;border:1.5px solid #d9dbd8;border-radius:6px;font-size:15px;font-family:inherit;background:#fff;color:#1a1a1a;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,select:focus{border-color:#a6ce39;box-shadow:0 0 0 3px rgba(166,206,57,.2)}
+.row-duo{display:flex;gap:12px}
+.row-duo .form-group{flex:1}
+.hidden{display:none!important}
+.btn-add{width:100%;padding:12px;border:1.5px dashed #d9dbd8;border-radius:6px;background:transparent;color:#555;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:border .15s;margin:8px 0 4px}
+.btn-add:active{background:#f7f8f7}
+.item-list{list-style:none;margin:12px 0}
+.item-list li{display:flex;align-items:center;justify-content:space-between;background:#f7f8f7;border:1px solid #e5e6e4;border-radius:6px;padding:10px 12px;margin-bottom:6px;font-size:13px;gap:8px}
+.item-list li .item-info{flex:1;min-width:0}
+.item-list li .item-info strong{display:block;font-size:14px}
+.item-list li .item-info span{color:#666;font-size:12px}
+.item-list li .btn-del{background:none;border:none;color:#c62828;font-size:20px;cursor:pointer;padding:4px 8px;line-height:1;border-radius:4px}
+.item-list li .btn-del:active{background:#ffebee}
+.total-line{text-align:right;font-size:14px;color:#555;padding:4px 0 8px}
+.total-line strong{font-size:18px;color:#1a1a1a}
+.btn-submit{width:100%;padding:14px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s,transform .1s;margin-top:8px}
+.btn-submit:active{transform:scale(.98);background:#333}
+.btn-submit:disabled{background:#b5b6b7;cursor:not-allowed;transform:none}
+.msg{padding:12px 14px;border-radius:6px;font-size:14px;font-weight:500;display:none;margin-top:12px;text-align:center}
+.msg.success{display:block;background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7}
+.msg.error{display:block;background:#ffebee;color:#c62828;border:1px solid #ef9a9a}
+.msg.info{display:block;background:#e3f2fd;color:#1565c0;border:1px solid #90caf9}
+.msg .close-msg{float:right;cursor:pointer;font-size:18px;line-height:1;color:inherit;opacity:.6;background:none;border:none;padding:0 0 0 8px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;text-transform:uppercase}
+.badge-ingreso{background:#e8f5e9;color:#2e7d32}
+.badge-entrega{background:#ffebee;color:#c62828}
+.empty-state{text-align:center;padding:24px 0;color:#999;font-size:14px}
+.footer{margin-top:16px;padding:16px 20px;text-align:center;font-size:11px;color:#999;border-top:1px solid #eee}
+.footer a{color:#666}
+@media(min-width:480px){body{padding:20px}.container{min-height:auto;border-radius:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Stock Lubricantes</h1>
+    <p>Ingreso / Entrega de insumos</p>
+  </div>
+  <div class="content">
+    <div class="tipo-group">
+      <button class="tipo-btn ingreso" data-tipo="INGRESO" id="btnIngreso">+ Ingreso</button>
+      <button class="tipo-btn entrega" data-tipo="ENTREGA" id="btnEntrega">- Entrega</button>
+    </div>
+    <div class="form-group">
+      <label for="insumo">Insumo</label>
+      <select id="insumo">
+        <option value="">Seleccione o escriba...</option>
+      </select>
+      <input type="text" id="insumoCustom" class="hidden" placeholder="Escriba el nombre del insumo...">
+    </div>
+    <div class="row-duo">
+      <div class="form-group">
+        <label for="cantidad">Cantidad</label>
+        <input type="number" id="cantidad" step="0.01" min="0" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label for="valor">Valor $</label>
+        <input type="number" id="valor" step="1" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="total-line">Total: $<strong id="totalDisplay">0</strong></div>
+    <div class="row-duo">
+      <div class="form-group">
+        <label for="predio">Predio</label>
+        <select id="predio">
+          <option value="">Seleccione...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="responsable">Responsable</label>
+        <input type="text" id="responsable" placeholder="Nombre">
+      </div>
+    </div>
+    <button class="btn-add" id="btnAddItem">+ Agregar a la lista</button>
+    <div id="itemListContainer">
+      <div class="empty-state" id="emptyState">No hay items agregados aún</div>
+      <ul class="item-list" id="itemList"></ul>
+    </div>
+    <button class="btn-submit" id="btnSubmit" disabled>Guardar Todo</button>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="footer">FORESMA — Stock Lubricantes v1.0</div>
+</div>
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwnxvOSnreJOlSLX7xnrNVACxoztesG2dT-a-XWolrdqlKqyBFRa89fn5vV1_XGQhfR/exec';
+let items = [];
+let insumosList = [];
+let prediosList = [];
+const $ = id => document.getElementById(id);
+const tipoBtns = document.querySelectorAll('.tipo-btn');
+let tipoSeleccionado = '';
+tipoBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tipoBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    tipoSeleccionado = btn.dataset.tipo;
+    actualizarBoton();
+  });
+});
+$('insumo').addEventListener('change', () => {
+  const val = $('insumo').value;
+  if (val === '__otro__') {
+    $('insumoCustom').classList.remove('hidden');
+    $('insumoCustom').focus();
+  } else {
+    $('insumoCustom').classList.add('hidden');
+  }
+});
+function calcularTotal() {
+  const cant = parseFloat($('cantidad').value) || 0;
+  const val = parseFloat($('valor').value) || 0;
+  const total = cant * val;
+  $('totalDisplay').textContent = total.toLocaleString('es-CL');
+  return total;
+}
+$('cantidad').addEventListener('input', calcularTotal);
+$('valor').addEventListener('input', calcularTotal);
+$('btnAddItem').addEventListener('click', () => {
+  const insumo = $('insumoCustom').classList.contains('hidden') ? $('insumo').value : $('insumoCustom').value.trim();
+  const cantidad = parseFloat($('cantidad').value) || 0;
+  const valor = parseFloat($('valor').value) || 0;
+  const predio = $('predio').value;
+  const responsable = $('responsable').value.trim();
+  if (!tipoSeleccionado) { mostrarMsg('Seleccione INGRESO o ENTREGA', 'error'); return; }
+  if (!insumo) { mostrarMsg('Seleccione o escriba un insumo', 'error'); return; }
+  if (!cantidad || cantidad <= 0) { mostrarMsg('Ingrese una cantidad válida', 'error'); return; }
+  if (!predio) { mostrarMsg('Seleccione un predio', 'error'); return; }
+  if (!responsable) { mostrarMsg('Ingrese el responsable', 'error'); return; }
+  const ahora = new Date();
+  const item = { dia: ahora.getDate(), mes: ahora.getMonth() + 1, año: ahora.getFullYear(), tipo: tipoSeleccionado, insumo: insumo, cantidad: cantidad, valor: valor, total: cantidad * valor, predio: predio, responsable: responsable };
+  items.push(item);
+  renderItems();
+  limpiarForm();
+  mostrarMsg(item.insumo + ' agregado correctamente', 'info');
+});
+function renderItems() {
+  const list = $('itemList');
+  const empty = $('emptyState');
+  list.innerHTML = '';
+  if (items.length === 0) { empty.style.display = 'block'; actualizarBoton(); return; }
+  empty.style.display = 'none';
+  items.forEach((item, idx) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<div class="item-info"><strong>' + item.insumo + '</strong><span><span class="badge ' + (item.tipo === 'INGRESO' ? 'badge-ingreso' : 'badge-entrega') + '">' + item.tipo + '</span> ' + item.cantidad + ' \u00d7 $' + item.valor.toLocaleString('es-CL') + ' = <b>$' + item.total.toLocaleString('es-CL') + '</b> \u00b7 ' + item.predio + ' \u00b7 ' + item.responsable + '</span></div><button class="btn-del" data-idx="' + idx + '">&times;</button>';
+    li.querySelector('.btn-del').addEventListener('click', () => { items.splice(idx, 1); renderItems(); });
+    list.appendChild(li);
+  });
+  actualizarBoton();
+}
+function actualizarBoton() {
+  const btn = $('btnSubmit');
+  if (items.length === 0) { btn.disabled = true; btn.textContent = tipoSeleccionado ? 'Agregue items para guardar' : 'Seleccione INGRESO o ENTREGA'; }
+  else {
+    btn.disabled = false;
+    const ing = items.filter(i => i.tipo === 'INGRESO').length;
+    const ent = items.filter(i => i.tipo === 'ENTREGA').length;
+    btn.textContent = 'Guardar ' + items.length + ' item(s) (' + ing + 'I / ' + ent + 'E)';
+  }
+}
+function limpiarForm() {
+  $('insumo').value = ''; $('insumoCustom').value = ''; $('insumoCustom').classList.add('hidden');
+  $('cantidad').value = ''; $('valor').value = ''; $('totalDisplay').textContent = '0';
+}
+$('btnSubmit').addEventListener('click', async () => {
+  if (items.length === 0) return;
+  const btn = $('btnSubmit');
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  try {
+    await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ stock: true, rows: items }) });
+    mostrarMsg('Guardados ' + items.length + ' item(s) correctamente', 'success');
+    items = []; renderItems(); limpiarForm();
+  } catch (err) { mostrarMsg('Error al guardar: ' + err.message, 'error'); btn.disabled = false; actualizarBoton(); }
+});
+function mostrarMsg(texto, tipo) {
+  const el = $('msg'); el.className = 'msg ' + tipo; el.textContent = texto; el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cb = 'jpcb_' + Date.now();
+    url += (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    window[cb] = (data) => { delete window[cb]; resolve(data); };
+    const s = document.createElement('script'); s.src = url;
+    s.onerror = () => { delete window[cb]; reject(); };
+    document.body.appendChild(s);
+    setTimeout(() => { if (window[cb]) { delete window[cb]; reject(); } }, 8000);
+  });
+}
+async function cargarInsumos() {
+  try {
+    const res = await jsonp(SCRIPT_URL + '?action=stock_insumos');
+    if (res && res.success) {
+      insumosList = res.data;
+      const sel = $('insumo');
+      sel.innerHTML = '<option value="">Seleccione insumo...</option>';
+      insumosList.forEach(i => { const opt = document.createElement('option'); opt.value = i; opt.textContent = i; sel.appendChild(opt); });
+      const otro = document.createElement('option'); otro.value = '__otro__'; otro.textContent = '✏️ Otro (escribir manual)'; sel.appendChild(otro);
+    }
+  } catch (err) { console.error('Error cargando insumos:', err); }
+}
+async function cargarPredios() {
+  try {
+    const res = await jsonp(SCRIPT_URL + '?action=stock_predios');
+    if (res && res.success) {
+      prediosList = res.data;
+      const sel = $('predio');
+      sel.innerHTML = '<option value="">Seleccione predio...</option>';
+      prediosList.forEach(p => { const opt = document.createElement('option'); opt.value = p; opt.textContent = p; sel.appendChild(opt); });
+    }
+  } catch (err) { console.error('Error cargando predios:', err); }
+}
+cargarInsumos();
+cargarPredios();
+</script>
+</body>
+</html>
